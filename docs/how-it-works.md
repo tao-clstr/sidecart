@@ -48,4 +48,4 @@
 
 ## Undo
 
-Two independent switches: remove the render line from `layout/theme.liquid` (the shop falls back to Shopify's checkout) and `npx github:tao-clstr/sidecart rollback` (previous Worker version).
+Two independent switches: remove the render line from `layout/theme.liquid` (the shop falls back to Shopify's checkout) and `npx sidecart rollback` (previous Worker version).

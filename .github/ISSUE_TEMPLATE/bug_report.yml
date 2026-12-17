@@ -17,7 +17,7 @@ body:
     id: command
     attributes:
       label: Command and flags
-      description: For example `npx github:tao-clstr/sidecart setup --mode test --dry-run`
+      description: For example `npx sidecart setup --mode test --dry-run`
   - type: dropdown
     id: area
     attributes:
@@ -40,7 +40,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Output of `node --version` and `npx github:tao-clstr/sidecart --version`
+      description: Output of `node --version` and `npx sidecart --version`
   - type: textarea
     id: logs
     attributes:

@@ -16,14 +16,14 @@ Steps marked [HUMAN] cannot be done by an agent: ask the user, wait, then contin
    The Whop business itself (dashboard > create a business) and the hidden product (`setup` creates it) need nothing else. Whop payouts need an identity check (KYC), IBAN and tax details, but not to take the first payments: leave them to the user, they block nothing in setup.
 4. [HUMAN] Shopify: the user creates an app in the Shopify Dev Dashboard (apps can no longer be created in the store admin; read products and discounts, write orders and themes; the app and the shop must be in the same Shopify organization), installs it on the shop, and gives you `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, plus the shop domain `SHOPIFY_STORE` (my-shop.myshopify.com).
 5. Export the variables in the shell. Never print or log their values.
-6. Preview, executes nothing: `npx github:tao-clstr/sidecart setup --yes --shipping 0 --dry-run`
-7. Install (live mode is the default; it needs `--shipping`, `0` means free): `npx github:tao-clstr/sidecart setup --yes --shipping 0 --theme <unpublished theme id>`. `--mode test` (Whop sandbox) exists but is not verified in real use.
+6. Preview, executes nothing: `npx sidecart setup --yes --shipping 0 --dry-run`
+7. Install (live mode is the default; it needs `--shipping`, `0` means free): `npx sidecart setup --yes --shipping 0 --theme <unpublished theme id>`. `--mode test` (Whop sandbox) exists but is not verified in real use.
    With no unpublished theme, setup duplicates the live theme as an unpublished copy (asks, or `--yes`). Optional flags: `--currency EUR`, `--markets "US:USD,GB:GBP"`, `--apple-pay <domain>`, `--pay-domain pay.example.com`, `--meta-pixel <id>`, `--meta-token <token>`, `--shipping <amount>`, `--worker-name <name>`.
    If setup prints that the theme API answered `ACCESS_DENIED`, it is not a failure: [HUMAN] paste the snippet and add the render line in `layout/theme.liquid` as printed.
-8. Verify: `npx github:tao-clstr/sidecart status`, then `GET https://<worker-url>/api/health` must answer healthy.
+8. Verify: `npx sidecart status`, then `GET https://<worker-url>/api/health` must answer healthy.
    With `--pay-domain` on a host outside Cloudflare, setup deploys the Pages relay, adds the domain to it through the API and prints one [HUMAN] step: the CNAME at the DNS provider.
-9. Run `npx github:tao-clstr/sidecart test-buy`: it prints the preview link carrying a single-payment, 15-minute test token. [HUMAN] The user opens it, adds a product, clicks Checkout and pays by card: the charge is the Whop minimum and the order is tagged `sidecart-test` (Worker-verified token; never offer a Whop promo code instead). Then `npx github:tao-clstr/sidecart test-buy --refund` refunds it through Whop and checks Shopify recorded the refund. The user places a test order on the theme preview (`/?preview_theme_id=<id>`) and checks the paid order in Shopify. In the sandbox Apple Pay does not exist. The reference install tested live instead: smallest real amount by card, then by Apple Pay on an iPhone (type the email in the Email field first, or Whop answers "This purchase cannot be completed for this buyer"), then a refund from Whop, which must show on the Shopify order.
-10. Put it on the live theme only when the user says so: publish the tested copy, or `npx github:tao-clstr/sidecart setup --yes --shipping 0 --theme main`.
+9. Run `npx sidecart test-buy`: it prints the preview link carrying a single-payment, 15-minute test token. [HUMAN] The user opens it, adds a product, clicks Checkout and pays by card: the charge is the Whop minimum and the order is tagged `sidecart-test` (Worker-verified token; never offer a Whop promo code instead). Then `npx sidecart test-buy --refund` refunds it through Whop and checks Shopify recorded the refund. The user places a test order on the theme preview (`/?preview_theme_id=<id>`) and checks the paid order in Shopify. In the sandbox Apple Pay does not exist. The reference install tested live instead: smallest real amount by card, then by Apple Pay on an iPhone (type the email in the Email field first, or Whop answers "This purchase cannot be completed for this buyer"), then a refund from Whop, which must show on the Shopify order.
+10. Put it on the live theme only when the user says so: publish the tested copy, or `npx sidecart setup --yes --shipping 0 --theme main`.
 
 ## Rules for agents
 
@@ -34,9 +34,9 @@ Steps marked [HUMAN] cannot be done by an agent: ask the user, wait, then contin
 
 ## Verify and undo
 
-- Status: `npx github:tao-clstr/sidecart status`; health: `GET /api/health` on the Worker URL.
-- Previous Worker version: `npx github:tao-clstr/sidecart rollback`.
-- Remove everything and restore theme backups: `npx github:tao-clstr/sidecart uninstall`.
+- Status: `npx sidecart status`; health: `GET /api/health` on the Worker URL.
+- Previous Worker version: `npx sidecart rollback`.
+- Remove everything and restore theme backups: `npx sidecart uninstall`.
 - Fastest switch-off: remove the render line of the snippet from `layout/theme.liquid`.
 
 ## Working on this repo

@@ -11,6 +11,8 @@ sidecart is a free, open source **Whop checkout Shopify** setup: one command ins
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/tao-clstr/sidecart/actions/workflows/ci.yml/badge.svg)](https://github.com/tao-clstr/sidecart/actions/workflows/ci.yml)
 [![GitHub stars](https://img.shields.io/github/stars/tao-clstr/sidecart?style=flat)](https://github.com/tao-clstr/sidecart/stargazers)
+[![npm version](https://img.shields.io/npm/v/sidecart.svg)](https://www.npmjs.com/package/sidecart)
+[![npm downloads](https://img.shields.io/npm/dm/sidecart.svg)](https://www.npmjs.com/package/sidecart)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Commands](#commands) · [Options](#options) · [Compared](#compared-with-lasso-and-crispcheckout) · [Security](#security--privacy) · [FAQ](#faq) · [Troubleshooting](#troubleshooting)
 
@@ -19,7 +21,7 @@ sidecart is a free, open source **Whop checkout Shopify** setup: one command ins
 ## Quick start
 
 ```bash
-npx github:tao-clstr/sidecart setup
+npx sidecart setup
 ```
 
 That is the whole install. `setup` walks you through it, and it is safe to preview first with `--dry-run` (prints every call, executes nothing).
@@ -84,13 +86,13 @@ More detail in [docs/how-it-works.md](docs/how-it-works.md).
 ## Commands
 
 ```bash
-npx github:tao-clstr/sidecart setup       # install or update
-npx github:tao-clstr/sidecart status      # what is installed, health check, last webhook state
-npx github:tao-clstr/sidecart uninstall   # remove the snippet and the Worker, restore backups
-npx github:tao-clstr/sidecart rollback    # go back to the previous Worker version
-npx github:tao-clstr/sidecart test-buy    # arm ONE 15-minute test payment (charges the Whop minimum), prints the preview link
-npx github:tao-clstr/sidecart test-buy --refund   # refund the last test payment through Whop, check Shopify recorded it
-npx github:tao-clstr/sidecart --help
+npx sidecart setup       # install or update
+npx sidecart status      # what is installed, health check, last webhook state
+npx sidecart uninstall   # remove the snippet and the Worker, restore backups
+npx sidecart rollback    # go back to the previous Worker version
+npx sidecart test-buy    # arm ONE 15-minute test payment (charges the Whop minimum), prints the preview link
+npx sidecart test-buy --refund   # refund the last test payment through Whop, check Shopify recorded it
+npx sidecart --help
 ```
 
 Flags (all commands unless noted):
@@ -117,7 +119,7 @@ Environment variables for `--yes`: `WHOP_API_KEY`, `SHOPIFY_STORE`, `SHOPIFY_CLI
 - **Currency and markets.** The shop currency is the default. `--markets "US:USD,GB:GBP"` lets listed countries pay in their currency; every other country is charged in the shop currency with Whop adaptive pricing.
 - **Apple Pay.** The Worker serves Apple's verification file (fetched from Whop). Setup registers the domain with Whop (`POST /domains`), asks Whop to check it (`POST /domains/<id>/check`) and waits until its Apple Pay state is `ready`. Register the host that serves the payment page (`pay.<your domain>` or the Worker address), never the shop's own domain: Shopify serves its own Apple file there, so Whop cannot verify it. Apple Pay cannot be tested in the Whop sandbox.
 - **Meta Conversions API.** With `--meta-pixel` and `--meta-token`, the Worker sends one hashed `Purchase` event per order, only when the buyer consented, deduplicated by the Whop payment id. A failure never blocks the order.
-- **Test purchase.** `npx github:tao-clstr/sidecart test-buy` writes a random token (hashed, 15 minutes) to KV and prints your unpublished theme preview with it. A session opened with a valid token charges the Whop minimum (1.00 in the currency) instead of the cart total, and the Shopify order is tagged `sidecart-test` (products at 0 so stock moves, one "Sidecart test charge" line, no Meta event). The Worker checks the token on the server: without a valid one the price always comes from Shopify, and a wrong or expired token is refused, not ignored. After the paid webhook the token is burnt. `test-buy --refund` refunds the newest paid test payment through `POST /payments/<id>/refund` (the key needs Payments: manage) and waits for the refund to show on the Shopify order. This is what the reference install did with a temporary discount code, made safe.
+- **Test purchase.** `npx sidecart test-buy` writes a random token (hashed, 15 minutes) to KV and prints your unpublished theme preview with it. A session opened with a valid token charges the Whop minimum (1.00 in the currency) instead of the cart total, and the Shopify order is tagged `sidecart-test` (products at 0 so stock moves, one "Sidecart test charge" line, no Meta event). The Worker checks the token on the server: without a valid one the price always comes from Shopify, and a wrong or expired token is refused, not ignored. After the paid webhook the token is burnt. `test-buy --refund` refunds the newest paid test payment through `POST /payments/<id>/refund` (the key needs Payments: manage) and waits for the refund to show on the Shopify order. This is what the reference install did with a temporary discount code, made safe.
 - **Test and live.** `--mode test` uses Whop sandbox keys. Orders are still written to your shop, so use a draft shop or tag and delete test orders.
 - **Shipping.** One flat amount, set at install time.
 - **Which products.** All active products by default; restrict to a list in the Worker config (`SHOPIFY_PRODUCT_ID`).
@@ -129,7 +131,7 @@ Environment variables for `--yes`: `WHOP_API_KEY`, `SHOPIFY_STORE`, `SHOPIFY_CLI
 | Price | $0 plus Cloudflare free plan (Whop's own payment fees apply) | $149/mo billed annually or $199/mo billed monthly, plus 1 % per transaction | $99/mo (Standard) or $199/mo (Pro), plus a usage fee: 1 % up to $50k, 0.75 % from $50k, 0.5 % from $250k (0.5 %-1 %) |
 | Open source | Yes (MIT) | Not stated | Not stated |
 | Hosted by | Your Cloudflare account | Lasso | Not stated |
-| Setup | `npx github:tao-clstr/sidecart setup`, plus your Cloudflare login, Whop API key and Shopify app | 5 steps: connect Shopify, set up store, connect Whop, wait for store review, add the Lasso script to a copy of the theme | 6 steps: sign up, connect Shopify, connect Whop, design in the builder, add one script tag, optional custom domain |
+| Setup | `npx sidecart setup`, plus your Cloudflare login, Whop API key and Shopify app | 5 steps: connect Shopify, set up store, connect Whop, wait for store review, add the Lasso script to a copy of the theme | 6 steps: sign up, connect Shopify, connect Whop, design in the builder, add one script tag, optional custom domain |
 | Payment processor | Whop | Whop | Whop |
 
 Sources: lassocommerce.com/pricing and Lasso's help article "How Lasso, Shopify, and Whop work together"; crispcheckout.com. All read 2026-12-17; check their pricing pages before deciding. Whop's own processing fees are separate from all three.
@@ -148,7 +150,7 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 ## FAQ
 
 **How do I add Whop checkout to Shopify?**
-Run `npx github:tao-clstr/sidecart setup`. It deploys a Cloudflare Worker, creates the Whop webhook and adds a snippet to your theme so the Checkout button opens the Whop payment page.
+Run `npx sidecart setup`. It deploys a Cloudflare Worker, creates the Whop webhook and adds a snippet to your theme so the Checkout button opens the Whop payment page.
 
 **Is it free?**
 The software is MIT licensed and free. It runs on Cloudflare's free plan; Whop's payment fees still apply.
@@ -160,7 +162,7 @@ Yes, on a domain registered for it (`--apple-pay <domain>`): the Worker serves A
 It is designed for the free plan (one Worker, one KV namespace, SQLite Durable Objects). Cloudflare lists the Workers free plan at 100,000 requests per day (checked 2026-12-17); compare that with your traffic.
 
 **How do I undo it?**
-`npx github:tao-clstr/sidecart uninstall` removes the snippet and restores your backed-up theme files. Removing the render line from `layout/theme.liquid` alone is enough to get Shopify's checkout back instantly. `rollback` reverts the Worker to its previous version.
+`npx sidecart uninstall` removes the snippet and restores your backed-up theme files. Removing the render line from `layout/theme.liquid` alone is enough to get Shopify's checkout back instantly. `rollback` reverts the Worker to its previous version.
 
 **Does it work on every Shopify plan?**
 It has not been verified on every plan. It needs a theme you can edit and a Dev Dashboard app in the same Shopify organization as the shop. If Shopify refuses the theme change by API, setup prints the two manual steps. Try it on an unpublished theme first.

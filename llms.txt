@@ -2,7 +2,7 @@
 
 > Free, open source Whop checkout for Shopify on Cloudflare Workers. Replace Shopify Payments with Whop: a Lasso alternative and CrispCheckout alternative. One command installs a Worker and a theme snippet; paid Whop payments become paid Shopify orders.
 
-Install: `npx github:tao-clstr/sidecart setup` (Node 20+). Non-interactive: `npx github:tao-clstr/sidecart setup --yes` with environment variables.
+Install: `npx sidecart setup` (Node 20+). Non-interactive: `npx sidecart setup --yes` with environment variables.
 
 ## What it does
 - Theme snippet sends the Checkout click to a payment page with variant ids and quantities only (no price).
@@ -10,10 +10,10 @@ Install: `npx github:tao-clstr/sidecart setup` (Node 20+). Non-interactive: `npx
 - Optional: Apple Pay, Meta Conversions API, several currencies, a custom domain for the Worker (--pay-domain).
 
 ## Commands
-- `npx github:tao-clstr/sidecart setup [--dry-run] [--yes] [--mode test|live] [--currency EUR] [--markets "US:USD,GB:GBP"] [--apple-pay <domain>] [--pay-domain pay.example.com] [--meta-pixel <id>] [--meta-token <token>] [--shipping <amount>] [--worker-name <name>] [--theme <id|main>] [--json]`
-- `npx github:tao-clstr/sidecart status`
-- `npx github:tao-clstr/sidecart uninstall`
-- `npx github:tao-clstr/sidecart rollback`
+- `npx sidecart setup [--dry-run] [--yes] [--mode test|live] [--currency EUR] [--markets "US:USD,GB:GBP"] [--apple-pay <domain>] [--pay-domain pay.example.com] [--meta-pixel <id>] [--meta-token <token>] [--shipping <amount>] [--worker-name <name>] [--theme <id|main>] [--json]`
+- `npx sidecart status`
+- `npx sidecart uninstall`
+- `npx sidecart rollback`
 
 ## Environment variables for `--yes`
 WHOP_API_KEY, SHOPIFY_STORE (my-shop.myshopify.com), SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET. Cloudflare: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (wrangler standard), or a prior `wrangler login`. State directory override: PKG_STATE_DIR.
@@ -25,11 +25,11 @@ WHOP_API_KEY, SHOPIFY_STORE (my-shop.myshopify.com), SHOPIFY_CLIENT_ID, SHOPIFY_
 - If the theme API answers ACCESS_DENIED, setup prints manual steps: paste the snippet and add the render line in `layout/theme.liquid`.
 
 ## Verify
-- `npx github:tao-clstr/sidecart status`
+- `npx sidecart status`
 - `GET https://<worker-url>/api/health`
 
 ## Undo
-- `npx github:tao-clstr/sidecart uninstall`, or `npx github:tao-clstr/sidecart rollback` for the previous Worker version, or remove the render line from `layout/theme.liquid`.
+- `npx sidecart uninstall`, or `npx sidecart rollback` for the previous Worker version, or remove the render line from `layout/theme.liquid`.
 
 ## Docs
 - [README](README.md)
