@@ -10,4 +10,4 @@ shopify, whop, checkout, shopify-checkout, cloudflare-workers, cloudflare-pages,
 
 ## Social preview
 
-`docs/sidecart-riso-social.png` (1280 x 640). GitHub has no API for it: upload it in Settings > General > Social preview.
+`docs/sidecart-social.png` (1280 x 640). GitHub has no API for it: upload it in Settings > General > Social preview.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="sidecart: swap Shopify's checkout for Whop in one command" src="docs/sidecart-riso-banner.png" width="100%">
+  <img alt="sidecart banner: a 1970s risograph race poster of a motorcycle with a shopping-cart sidecar riding between the words SIDE and CART, with the lines &quot;Swap Shopify's checkout for Whop in one command&quot; and &quot;npx sidecart setup&quot;" src="docs/sidecart-banner.png" width="100%">
 </p>
 
 # sidecart
