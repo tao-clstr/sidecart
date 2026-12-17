@@ -1,0 +1,66 @@
+{
+  "name": "sidecart",
+  "version": "0.1.0",
+  "description": "Free open source Whop checkout for Shopify on Cloudflare Workers: replace Shopify Payments with Whop, a Lasso and CrispCheckout alternative.",
+  "type": "module",
+  "bin": {
+    "sidecart": "cli/bin.js"
+  },
+  "files": [
+    "cli/",
+    "worker/",
+    "relay/",
+    "theme/",
+    "llms.txt",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "docs/how-it-works.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/worker/*.test.mjs test/cli/*.test.mjs test/miniflare/*.test.mjs",
+    "test:worker": "node --test test/worker/*.test.mjs",
+    "test:cli": "node --test test/cli/*.test.mjs",
+    "test:miniflare": "node --test test/miniflare/*.test.mjs"
+  },
+  "keywords": [
+    "checkout",
+    "shopify-app",
+    "cloudflare-pages",
+    "whop",
+    "whop-checkout",
+    "whop-checkout-shopify",
+    "shopify",
+    "shopify-checkout",
+    "shopify-payments-alternative",
+    "replace-shopify-payments",
+    "shopify-custom-checkout",
+    "lasso-alternative",
+    "crispcheckout-alternative",
+    "cloudflare-workers",
+    "embedded-checkout",
+    "apple-pay",
+    "meta-conversions-api",
+    "ecommerce",
+    "payments",
+    "cli",
+    "open-source"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tao-clstr/sidecart.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tao-clstr/sidecart/issues"
+  },
+  "homepage": "https://github.com/tao-clstr/sidecart#readme",
+  "devDependencies": {
+    "miniflare": "^4.20260730.0"
+  }
+}

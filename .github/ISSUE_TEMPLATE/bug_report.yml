@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste API keys, secrets or customer data. For a security problem, see SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command and flags
+      description: For example `npx github:tao-clstr/sidecart setup --mode test --dry-run`
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - CLI (setup, status, uninstall, rollback)
+        - Worker (session or webhook)
+        - Theme snippet
+        - Apple Pay
+        - Meta Conversions API
+        - Docs
+    validations:
+      required: true
+  - type: input
+    id: webhook
+    attributes:
+      label: Webhook status code (if any)
+      description: 401, 403, 422, 409 or 503
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `node --version` and `npx github:tao-clstr/sidecart --version`
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: Redact secrets and shop data.
+      render: shell

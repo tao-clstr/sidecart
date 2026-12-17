@@ -1,0 +1,9 @@
+# Template rendered by the CLI: every {{TOKEN}} is replaced before `wrangler pages deploy`.
+# Optional piece: only needed to serve the checkout on your own subdomain (pay.example.com) instead of the workers.dev address.
+name = "{{RELAY_NAME}}"
+pages_build_output_dir = "."
+compatibility_date = "2026-10-01"
+
+[[services]]
+binding = "CHECKOUT"
+service = "{{WORKER_NAME}}"

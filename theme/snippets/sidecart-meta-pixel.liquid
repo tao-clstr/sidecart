@@ -1,0 +1,121 @@
+{%- comment -%}
+  Optional Meta pixel for the storefront, consent-aware. Render it inside <head> of layout/theme.liquid, right after
+  content_for_header. Install it only if you want Meta events; the checkout snippet works without it.
+
+  Token filled in by the CLI (written with double curly braces around the name, in the assign line below): PIXEL_ID, the numeric
+  pixel or dataset id. While it is not a number (empty or never replaced) the snippet does nothing.
+
+  fbq loads only once Shopify marketing consent is granted (customerPrivacy.marketingAllowed, also true outside regions with a
+  banner) or as soon as the visitor grants it (visitorConsentCollected). Before that, events wait in memory and are never sent.
+  Events, each with a unique eventID: PageView; ViewContent (product pages); AddToCart (any successful /cart/add response:
+  form, bundle, drawer add-ons); InitiateCheckout (window.sidecartMeta.checkout, called by the checkout snippet when the buyer clicks
+  Checkout or Buy now, which adds fbp, fbc, eid and mk to the payment page URL).
+  The Purchase comes from the Worker (Conversions API) and from the payment page, with the Whop payment id as eventID.
+{%- endcomment -%}
+{%- assign sidecart_pixel_id = '{{PIXEL_ID}}' | strip -%}
+{%- assign sidecart_pixel_num = sidecart_pixel_id | plus: 0 -%}
+{%- assign sidecart_pixel_back = sidecart_pixel_num | append: '' -%}
+{%- if sidecart_pixel_num > 9999 and sidecart_pixel_back == sidecart_pixel_id -%}
+{%- liquid
+  assign sidecart_vc = blank
+  if template.name == 'product'
+    assign sidecart_vc = product
+  endif
+-%}
+<script>
+(function () {
+  var PIXEL = {{ sidecart_pixel_id | json }};
+  var CURRENCY = {{ cart.currency.iso_code | json }};
+  var loaded = false, queue = [];
+  function cur() { return (window.Shopify && Shopify.currency && Shopify.currency.active) || CURRENCY; }
+  function uid(n) { return n + '.' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 10); }
+  function cookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+
+  // fbclid of the arrival, to build fbc if the _fbc cookie is missing
+  try {
+    var fc = new URLSearchParams(location.search).get('fbclid');
+    if (fc) sessionStorage.setItem('sidecart_fbclid', JSON.stringify([fc, Date.now()]));
+  } catch (e) {}
+  function fbc() {
+    var c = cookie('_fbc');
+    if (c) return c;
+    try { var s = JSON.parse(sessionStorage.getItem('sidecart_fbclid') || 'null'); if (s) return 'fb.1.' + s[1] + '.' + s[0]; } catch (e) {}
+    return '';
+  }
+
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', PIXEL);
+    queue.forEach(function (a) { fbq('track', a[0], a[1], { eventID: a[2] }); });
+    queue = [];
+  }
+  function track(name, data) {
+    var id = uid(name);
+    if (loaded) fbq('track', name, data || {}, { eventID: id });
+    else if (queue.length < 20) queue.push([name, data || {}, id]);
+    return id;
+  }
+
+  track('PageView');
+  {%- if sidecart_vc != blank -%}
+  {%- assign sidecart_v = sidecart_vc.selected_or_first_available_variant %}
+  track('ViewContent', { content_ids: ['{{ sidecart_v.id }}'], content_type: 'product', content_name: {{ sidecart_vc.title | json }}, value: {{ sidecart_v.price | divided_by: 100.0 | json }}, currency: cur() });
+  {%- endif %}
+
+  // AddToCart: any successful /cart/add(.js) response, whatever theme code calls it
+  var nativeFetch = window.fetch;
+  window.fetch = function (input, init) {
+    var p = nativeFetch.apply(this, arguments);
+    try {
+      var u = typeof input === 'string' ? input : (input && input.url) || '';
+      var method = (init && init.method) || (input && input.method) || 'GET';
+      if (/\/cart\/add(\.js)?(\?|$)/.test(u) && String(method).toUpperCase() === 'POST') {
+        p.then(function (r) {
+          if (!r.ok) return;
+          r.clone().json().then(function (j) {
+            var items = j.items || (j.variant_id ? [j] : []);
+            if (!items.length) return;
+            track('AddToCart', {
+              content_ids: items.map(function (i) { return String(i.variant_id); }),
+              contents: items.map(function (i) { return { id: String(i.variant_id), quantity: i.quantity }; }),
+              content_type: 'product',
+              num_items: items.reduce(function (n, i) { return n + i.quantity; }, 0),
+              value: items.reduce(function (n, i) { return n + (i.final_line_price || 0); }, 0) / 100,
+              currency: cur()
+            });
+          }).catch(function () {});
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    return p;
+  };
+
+  // InitiateCheckout, called by the checkout snippet just before leaving for the payment page. Returns the URL parameters to add.
+  window.sidecartMeta = {
+    checkout: function (items, cart) {
+      var data = {
+        content_ids: items.map(function (i) { return String(i.id); }),
+        content_type: 'product',
+        num_items: items.reduce(function (n, i) { return n + Number(i.quantity || 0); }, 0),
+        currency: cur()
+      };
+      if (cart && typeof cart.total_price === 'number') data.value = cart.total_price / 100;
+      var params = { eid: track('InitiateCheckout', data), mk: loaded ? '1' : '0' };
+      if (loaded) {
+        if (cookie('_fbp')) params.fbp = cookie('_fbp');
+        if (fbc()) params.fbc = fbc();
+      }
+      return { params: params, wait: loaded ? 300 : 0 };
+    }
+  };
+
+  // Shopify consent: already known, or given later on the banner
+  document.addEventListener('visitorConsentCollected', function (e) { if (e.detail && e.detail.marketingAllowed) load(); });
+  function check() { try { if (Shopify.customerPrivacy.marketingAllowed()) load(); } catch (e) {} }
+  if (window.Shopify && Shopify.customerPrivacy) check();
+  else if (window.Shopify && Shopify.loadFeatures) Shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], function (err) { if (!err) check(); });
+})();
+</script>
+{%- endif -%}

@@ -1,0 +1,48 @@
+# Template rendered by the CLI: every {{TOKEN}} is replaced before `wrangler deploy` (the CLI writes the result outside the repo).
+# Secrets are never in this file: WHOP_API_KEY, WHOP_WEBHOOK_SECRET, SHOPIFY_API_KEY, SHOPIFY_API_SECRET, META_CAPI_TOKEN (optional)
+# are set with `wrangler secret put`.
+name = "{{WORKER_NAME}}"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# "test" uses the Whop sandbox and marks Shopify orders as test orders; "live" takes real money.
+MODE = "{{MODE}}"
+WHOP_COMPANY_ID = "{{WHOP_COMPANY_ID}}"
+WHOP_PRODUCT_ID = "{{WHOP_PRODUCT_ID}}"
+SHOPIFY_STORE = "{{SHOPIFY_STORE}}"
+# Comma list of Shopify product ids allowed in the cart. Empty or "*" = every active product.
+SHOPIFY_PRODUCT_ID = "{{SHOPIFY_PRODUCT_ID}}"
+SHOP_URL = "{{SHOP_URL}}"
+# Comma list of shop origins allowed to call POST /api/session from the browser (CORS).
+SHOP_ORIGINS = "{{SHOP_ORIGINS}}"
+# Shipping in minor units of DEFAULT_CURRENCY (name kept for compatibility): "490" = 4.90 for EUR or USD (cents), "500" = 500 for JPY
+# (no decimals), "1500" = 1.500 for KWD (fils). A whole number. Empty is refused in live mode; "0" means free and must be written explicitly.
+SHIPPING_CENTS = "{{SHIPPING_CENTS}}"
+# Shop currency (checked against Shopify) and per-country currencies, e.g. "US:USD,GB:GBP". Other countries pay in the shop currency
+# and Whop adaptive pricing converts it.
+DEFAULT_CURRENCY = "{{DEFAULT_CURRENCY}}"
+MARKET_CURRENCIES = "{{MARKET_CURRENCIES}}"
+# Text shown on the payment page, and the gateway name written on the Shopify transaction (default "Whop").
+BRAND_NAME = "{{BRAND_NAME}}"
+GATEWAY_NAME = "{{GATEWAY_NAME}}"
+# Optional: body of the Apple Pay domain-association file (empty = fetched unmodified from Whop).
+APPLE_PAY_ASSOC = "{{APPLE_PAY_ASSOC}}"
+# Optional Meta pixel and Conversions API. Empty = off. META_TEST_EVENT_CODE empty = real events.
+META_PIXEL_ID = "{{META_PIXEL_ID}}"
+META_TEST_EVENT_CODE = "{{META_TEST_EVENT_CODE}}"
+
+# Cache "Whop plan by amount". The CLI creates the namespace and writes its id here.
+[[kv_namespaces]]
+binding = "PLANS"
+id = "{{KV_ID}}"
+
+[[durable_objects.bindings]]
+name = "STATE"
+class_name = "CheckoutState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CheckoutState"]
